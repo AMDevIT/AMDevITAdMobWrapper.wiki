@@ -54,10 +54,17 @@ public async Task InitializeAdsAsync(CancellationToken cancellationToken = defau
         ? "ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY"
         : string.Empty;
 
-    await consentService.InitializeAsync(applicationId, cancellationToken);
+    await consentService.InitializeAsync(applicationId,
+                                         AdMobAgeTreatment.Teen,
+                                         cancellationToken);
     CanLoadAds = true;
 }
 ```
+
+`AdMobAgeTreatment.Teen` configures TFAT for teen ad-serving protections. It is
+independent from the UMP under-age flag. Use the treatment that accurately
+describes the current user, initialize once, and keep every banner or
+full-screen load disabled until initialization completes.
 
 ## XAML banner
 

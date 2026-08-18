@@ -50,11 +50,15 @@ catch (ConsentException exception) when (exception.CanRequestAds == true)
     // The previous consent state still permits requests.
 }
 
-await manager.InitializeAsync(this);
+await manager.InitializeAsync(this, AdMobAgeTreatment.Teen);
 ```
 
-See [[Privacy and Consent UMP]] for privacy options, reset, under-age, and
-debug behavior.
+`AdMobAgeTreatment.Teen` sets the global TFAT teen treatment before
+`MobileAds.shared.start`. This is independent from UMP's under-age flag.
+Initialize once and wait for completion before loading any iOS ad; do not
+initialize again for each banner or full-screen request. See
+[[Privacy and Consent UMP]] for privacy options, reset, under-age, and debug
+behavior.
 
 ## Logger-aware objects
 

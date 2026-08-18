@@ -57,10 +57,16 @@ catch (ConsentException exception) when (exception.CanRequestAds == true)
     // The refresh failed, but the previous state permits requests.
 }
 
-await manager.InitializeAsync(this.ApplicationContext!, applicationId);
+await manager.InitializeAsync(this.ApplicationContext!,
+                              applicationId,
+                              AdMobAgeTreatment.Teen);
 ```
 
-For the complete privacy workflow, see [[Privacy and Consent UMP]].
+The final argument configures the global Tag for age treatment (TFAT). It is
+separate from UMP's `TagForUnderAgeOfConsent`. Initialize the SDK once and wait
+for completion before loading any Android ad; do not initialize separately for
+each banner or full-screen request. For the complete privacy workflow, see
+[[Privacy and Consent UMP]].
 
 ## Banner
 
@@ -142,4 +148,5 @@ messages. MAUICross supplies this adapter automatically. See
 - Destroy banners when the owning Activity is destroyed.
 - Full-screen ads are one-shot; reload after dismissal.
 - Only request ads after UMP permits them.
+- Configure TFAT and complete Mobile Ads initialization before loading any ad.
 - Use the current Activity when presenting consent or full-screen UI.

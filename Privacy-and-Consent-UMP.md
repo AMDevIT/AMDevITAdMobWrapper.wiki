@@ -10,6 +10,7 @@ App starts
   -> refresh consent information
   -> load and show a required consent form
   -> evaluate CanRequestAds
+  -> configure TFAT age treatment
   -> initialize Mobile Ads
   -> load ads
 ```
@@ -56,7 +57,9 @@ public sealed class AdMobStartup(IAdMobConsentService consentService)
             ? "ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY"
             : string.Empty;
 
-        await consentService.InitializeAsync(applicationId, cancellationToken);
+        await consentService.InitializeAsync(applicationId,
+                                             AdMobAgeTreatment.Teen,
+                                             cancellationToken);
         return true;
     }
 }
@@ -86,9 +89,9 @@ ConsentGatheringResult result = await manager.GatherConsentAsync(this);
 if (!result.CanRequestAds)
     return;
 
-await manager.InitializeAsync(
-    this.ApplicationContext!,
-    "ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY");
+await manager.InitializeAsync(this.ApplicationContext!,
+                              "ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY",
+                              AdMobAgeTreatment.Teen);
 ```
 
 ## Native iOS async flow
@@ -100,7 +103,7 @@ ConsentGatheringResult result = await manager.GatherConsentAsync(this);
 if (!result.CanRequestAds)
     return;
 
-await manager.InitializeAsync(this);
+await manager.InitializeAsync(this, AdMobAgeTreatment.Teen);
 ```
 
 ## Privacy options
@@ -144,6 +147,35 @@ ConsentGatheringResult result = await consentService.GatherConsentAsync(options)
 
 Never include debug geography or test-device identifiers in a production
 build.
+
+## Tag for age treatment (TFAT)
+
+The UMP `TagForUnderAgeOfConsent` option controls consent collection. It does
+not configure the age treatment of Mobile Ads requests. Configure TFAT
+separately during SDK initialization:
+
+```csharp
+await consentService.InitializeAsync(applicationId,
+                                     AdMobAgeTreatment.Teen,
+                                     cancellationToken);
+```
+
+Available values are:
+
+- `Unspecified`: no age-treatment signal;
+- `Child`: child age treatment;
+- `Teen`: teen age treatment, which disables personalized ads and remarketing
+  and enables Google's teen ad-serving protections.
+
+Select the value using your own age-assurance flow and legal requirements. Do
+not infer `Teen` automatically from the UMP under-age flag. The overload without
+an `AdMobAgeTreatment` remains backward compatible and leaves the treatment
+unspecified. See Google's
+[Tag for age treatment guidance](https://support.google.com/admob/answer/6219315).
+
+Configure TFAT and initialize the SDK once before the first ad load. Every
+banner and full-screen load must happen after initialization has completed;
+do not initialize again for each ad.
 
 ## Error handling
 

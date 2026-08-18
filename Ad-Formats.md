@@ -15,10 +15,14 @@ Android and iOS.
 Windows and Mac Catalyst do not run native AdMob. The MAUI banner renders a
 fallback template; full-screen formats are unavailable.
 
+On Android and iOS, complete consent, configure TFAT, and initialize Mobile Ads
+once before loading any format. Every load shown below assumes initialization
+has already completed; initialization is not repeated per ad.
+
 ## Banner
 
 Banners are persistent views owned by the host screen. Create/load them only
-after consent permits ad requests.
+after consent permits ad requests and Mobile Ads initialization has completed.
 
 ### Sizes
 

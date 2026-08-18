@@ -89,9 +89,14 @@ native logger adapters, and `IAdMobConsentService`.
 
 1. Request or refresh UMP consent.
 2. Stop the advertising flow if `CanRequestAds` is `false`.
-3. Initialize Google Mobile Ads.
-4. Make banners visible or load full-screen ads.
-5. Show a privacy-options entry point whenever UMP requires it.
+3. Select the applicable TFAT age treatment.
+4. Initialize Google Mobile Ads once.
+5. Make banners visible or load full-screen ads only after initialization completes.
+6. Show a privacy-options entry point whenever UMP requires it.
+
+Initialization is an application/session prerequisite. It must complete before
+any banner or full-screen ad is loaded, but it must not be repeated for every
+individual ad.
 
 Continue with [[Privacy and Consent UMP]] before implementing an ad format.
 
